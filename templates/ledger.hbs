@@ -1,0 +1,39 @@
+<section class="tab {{tab.cssClass}}" data-group="primary" data-tab="ledger">
+  <div class="cc-toolbar">
+    <label class="cc-inline">{{localize "KOKOS_TRAVELLER_BANK.Filter.label"}}
+      <select data-filter>
+        {{#each filters}}
+          <option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>
+        {{/each}}
+      </select>
+    </label>
+  </div>
+  {{#if ledger.length}}
+    <table class="cc-table">
+      <thead>
+        <tr>
+          <th>{{localize "KOKOS_TRAVELLER_BANK.Ledger.when"}}</th>
+          <th>{{localize "KOKOS_TRAVELLER_BANK.Ledger.account"}}</th>
+          <th>{{localize "KOKOS_TRAVELLER_BANK.Ledger.description"}}</th>
+          <th>{{localize "KOKOS_TRAVELLER_BANK.Ledger.amount"}}</th>
+          <th>{{localize "KOKOS_TRAVELLER_BANK.Ledger.balance"}}</th>
+          <th>{{localize "KOKOS_TRAVELLER_BANK.Ledger.by"}}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each ledger}}
+          <tr>
+            <td>{{dateDisplay}}</td>
+            <td>{{accountName}}</td>
+            <td>{{description}}</td>
+            <td class="cc-amount {{type}}">{{amountLabel}} {{currencyName}}</td>
+            <td>{{balanceLabel}}</td>
+            <td>{{userName}}</td>
+          </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  {{else}}
+    <p class="cc-empty">{{localize "KOKOS_TRAVELLER_BANK.Ledger.empty"}}</p>
+  {{/if}}
+</section>

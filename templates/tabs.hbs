@@ -1,0 +1,8 @@
+<nav class="tabs cc-tabs" data-group="primary" aria-label="{{localize "KOKOS_TRAVELLER_BANK.Title"}}">
+  {{#each tabs}}
+    <button type="button" class="{{cssClass}}" data-action="tab" data-group="{{group}}" data-tab="{{id}}">
+      {{#if icon}}<i class="{{icon}}"></i>{{/if}}
+      <span>{{localize label}}</span>
+    </button>
+  {{/each}}
+</nav>

@@ -1,0 +1,121 @@
+<section class="tab {{tab.cssClass}}" data-group="primary" data-tab="recurring">
+  <div class="cc-toolbar">
+    <label class="cc-inline">{{localize "KOKOS_TRAVELLER_BANK.Filter.label"}}
+      <select data-recurring-filter>
+        {{#each recurringFilters}}
+          <option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>
+        {{/each}}
+      </select>
+    </label>
+    {{#if isGM}}
+      <div class="cc-toolbar-actions">
+        {{#if hasAccounts}}
+          <button type="button" data-action="openShipOperating">{{localize "KOKOS_TRAVELLER_BANK.Operating.button"}}</button>
+        {{/if}}
+        <button type="button" data-action="processRecurring">{{localize "KOKOS_TRAVELLER_BANK.Recurring.process"}}</button>
+      </div>
+    {{/if}}
+  </div>
+  <p class="cc-hint">{{localize "KOKOS_TRAVELLER_BANK.Recurring.hint"}}</p>
+  {{#if recurring.length}}
+    <table class="cc-table">
+      <thead>
+        <tr>
+          <th>{{localize "KOKOS_TRAVELLER_BANK.Recurring.description"}}</th>
+          <th>{{localize "KOKOS_TRAVELLER_BANK.Recurring.account"}}</th>
+          <th>{{localize "KOKOS_TRAVELLER_BANK.Recurring.amount"}}</th>
+          <th>{{localize "KOKOS_TRAVELLER_BANK.Recurring.every"}}</th>
+          <th>{{localize "KOKOS_TRAVELLER_BANK.Recurring.next"}}</th>
+          <th>{{localize "KOKOS_TRAVELLER_BANK.Recurring.totalPayments"}}</th>
+          <th>{{localize "KOKOS_TRAVELLER_BANK.Recurring.paymentsMade"}}</th>
+          {{#if isGM}}<th class="cc-row-action"></th>{{/if}}
+        </tr>
+      </thead>
+      <tbody>
+        {{#each recurring}}
+          <tr>
+            <td {{#if managed}}title="{{localize "KOKOS_TRAVELLER_BANK.Player.follows"}}"{{/if}}>{{description}}</td>
+            <td>{{accountName}}</td>
+            <td class="{{#if (ccNegative amount)}}cc-negative{{/if}}">{{amountLabel}}</td>
+            <td>{{intervalLabel}}</td>
+            <td>{{nextLabel}}</td>
+            <td>{{totalPaymentsLabel}}</td>
+            <td>{{paymentsMade}}</td>
+            {{#if ../isGM}}
+              <td class="cc-row-action">
+                {{#unless managed}}
+                  <button type="button" class="cc-link" data-action="openEditRecurring" data-cost-id="{{id}}">{{localize "KOKOS_TRAVELLER_BANK.Account.edit"}}</button>
+                {{/unless}}
+              </td>
+            {{/if}}
+          </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  {{else}}
+    <p class="cc-empty">{{localize "KOKOS_TRAVELLER_BANK.Recurring.empty"}}</p>
+  {{/if}}
+
+  {{#if isGM}}
+    {{#if hasAccounts}}
+      <details class="cc-disclosure">
+        <summary>{{localize "KOKOS_TRAVELLER_BANK.Recurring.new"}}</summary>
+        <div class="cc-form" data-form="createRecurring">
+          <div class="cc-grid">
+            <label>{{localize "KOKOS_TRAVELLER_BANK.Recurring.description"}}
+              <input type="text" name="description" maxlength="200" required>
+            </label>
+            <label>{{localize "KOKOS_TRAVELLER_BANK.Recurring.account"}}
+              <select name="sourceAccountId">
+                {{#each accounts}}
+                  <option value="{{id}}">{{name}}</option>
+                {{/each}}
+              </select>
+            </label>
+            <label>{{localize "KOKOS_TRAVELLER_BANK.Transaction.direction"}}
+              <select name="direction">
+                <option value="expense">{{localize "KOKOS_TRAVELLER_BANK.Recurring.expense"}}</option>
+                <option value="income">{{localize "KOKOS_TRAVELLER_BANK.Recurring.income"}}</option>
+              </select>
+            </label>
+            <label>{{localize "KOKOS_TRAVELLER_BANK.Recurring.amount"}}
+              <input type="number" name="amount" min="0.01" step="0.01" required>
+            </label>
+            <label>{{localize "KOKOS_TRAVELLER_BANK.Recurring.every"}}
+              <input type="number" name="intervalValue" min="1" step="1" value="1">
+            </label>
+            <label>{{localize "KOKOS_TRAVELLER_BANK.Recurring.interval"}}
+              <select name="intervalType">
+                <option value="year">{{localize "KOKOS_TRAVELLER_BANK.Recurring.year"}}</option>
+                <option value="month" selected>{{localize "KOKOS_TRAVELLER_BANK.Recurring.month"}}</option>
+                <option value="week">{{localize "KOKOS_TRAVELLER_BANK.Recurring.week"}}</option>
+                <option value="day">{{localize "KOKOS_TRAVELLER_BANK.Recurring.day"}}</option>
+              </select>
+            </label>
+            <label>{{localize "KOKOS_TRAVELLER_BANK.Recurring.dueDay"}}
+              <input type="number" name="dueDay" min="1" max="28" step="1" placeholder="28">
+            </label>
+            <label>{{localize "KOKOS_TRAVELLER_BANK.Recurring.totalPayments"}}
+              <input type="number" name="totalPayments" min="0" step="1" value="0">
+            </label>
+            <label>{{localize "KOKOS_TRAVELLER_BANK.Recurring.paymentsMade"}}
+              <input type="number" name="paymentsMade" min="0" step="1" value="0">
+            </label>
+            <label class="cc-check">
+              <input type="checkbox" name="chargeNow">
+              {{localize "KOKOS_TRAVELLER_BANK.Recurring.chargeNow"}}
+            </label>
+            <label class="cc-check">
+              <input type="checkbox" name="enabled" checked>
+              {{localize "KOKOS_TRAVELLER_BANK.Recurring.enabled"}}
+            </label>
+          </div>
+          <p class="cc-hint">{{localize "KOKOS_TRAVELLER_BANK.Recurring.dueHint"}}</p>
+          <div class="cc-actions">
+            <button type="button" data-action="createRecurring">{{localize "KOKOS_TRAVELLER_BANK.Recurring.create"}}</button>
+          </div>
+        </div>
+      </details>
+    {{/if}}
+  {{/if}}
+</section>

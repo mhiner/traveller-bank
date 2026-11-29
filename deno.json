@@ -1,0 +1,15 @@
+{
+  "exclude": ["packs", "release"],
+  "imports": {
+    "@std/assert": "jsr:@std/assert@^1"
+  },
+  "tasks": {
+    "check": "deno run -A tools/check.ts",
+    "test": "deno test scripts",
+    "pack": "node tools/build-compendium.mjs",
+    "pack-sources": "node tools/build-compendium.mjs --sources-only",
+    "bump": "deno run -A tools/bump.ts",
+    "release": "deno run -A tools/release.ts",
+    "foundry-release": "deno task release"
+  }
+}

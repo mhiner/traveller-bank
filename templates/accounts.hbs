@@ -1,0 +1,111 @@
+<section class="tab {{tab.cssClass}}" data-group="primary" data-tab="accounts">
+  {{#if showToolbar}}
+    <div class="cc-toolbar cc-toolbar-end">
+      {{#if isGM}}
+        <button type="button" data-action="openCreateAccount">{{localize "KOKOS_TRAVELLER_BANK.Account.new"}}</button>
+      {{/if}}
+      {{#if canCreatePlayerAccount}}
+        <button type="button" data-action="openCreatePlayerAccount">{{localize "KOKOS_TRAVELLER_BANK.Player.new"}}</button>
+      {{/if}}
+      {{#if canCreateShipAccount}}
+        <button type="button" data-action="openCreateShipAccount">{{localize "KOKOS_TRAVELLER_BANK.Ship.new"}}</button>
+      {{/if}}
+    </div>
+  {{/if}}
+  {{#if hasAccounts}}
+    <table class="cc-table">
+      <thead>
+        <tr>
+          <th>{{localize "KOKOS_TRAVELLER_BANK.Account.name"}}</th>
+          <th>{{localize "KOKOS_TRAVELLER_BANK.Account.balance"}}</th>
+          <th>{{localize "KOKOS_TRAVELLER_BANK.Account.currency"}}</th>
+          {{#if showAccess}}<th>{{localize "KOKOS_TRAVELLER_BANK.Account.access"}}</th>{{/if}}
+          {{#if showRowActions}}<th class="cc-row-action"></th>{{/if}}
+        </tr>
+      </thead>
+      <tbody>
+        {{#each accounts}}
+          <tr>
+            <td>{{name}}</td>
+            <td class="{{#if (ccNegative balance)}}cc-negative{{/if}}">{{balanceLabel}}</td>
+            <td>{{currencyName}}</td>
+            {{#if ../showAccess}}<td>{{accessLabel}}</td>{{/if}}
+            {{#if ../showRowActions}}
+              <td class="cc-row-action">
+                {{#if canEdit}}
+                  <button type="button" class="cc-link" data-action="openEditAccount" data-account-id="{{id}}">{{localize "KOKOS_TRAVELLER_BANK.Account.edit"}}</button>
+                {{/if}}
+              </td>
+            {{/if}}
+          </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  {{else}}
+    <p class="cc-empty">{{localize "KOKOS_TRAVELLER_BANK.Account.empty"}}</p>
+  {{/if}}
+
+  {{#if canMoveFunds}}
+    <details class="cc-disclosure" open>
+      <summary>{{localize "KOKOS_TRAVELLER_BANK.Transaction.heading"}}</summary>
+      <div class="cc-form" data-form="transact">
+        <div class="cc-grid">
+          <label>{{localize "KOKOS_TRAVELLER_BANK.Transaction.direction"}}
+            <select name="direction" data-direction>
+              <option value="withdraw">{{localize "KOKOS_TRAVELLER_BANK.Transaction.withdraw"}}</option>
+              <option value="deposit">{{localize "KOKOS_TRAVELLER_BANK.Transaction.deposit"}}</option>
+              <option value="transfer">{{localize "KOKOS_TRAVELLER_BANK.Transaction.transfer"}}</option>
+            </select>
+          </label>
+          <label>{{localize "KOKOS_TRAVELLER_BANK.Ledger.account"}}
+            <select name="accountId">
+              {{#if sourceBank.length}}
+                <optgroup label="{{localize "KOKOS_TRAVELLER_BANK.Transaction.accounts"}}">
+                  {{#each sourceBank}}<option value="{{id}}">{{label}}</option>{{/each}}
+                </optgroup>
+              {{/if}}
+              {{#if sourcePlayers.length}}
+                <optgroup label="{{localize "KOKOS_TRAVELLER_BANK.Transaction.playerAccounts"}}">
+                  {{#each sourcePlayers}}<option value="{{id}}">{{label}}</option>{{/each}}
+                </optgroup>
+              {{/if}}
+              {{#if sourceShips.length}}
+                <optgroup label="{{localize "KOKOS_TRAVELLER_BANK.Transaction.shipAccounts"}}">
+                  {{#each sourceShips}}<option value="{{id}}">{{label}}</option>{{/each}}
+                </optgroup>
+              {{/if}}
+            </select>
+          </label>
+          <label data-destination hidden>{{localize "KOKOS_TRAVELLER_BANK.Transaction.destination"}}
+            <select name="targetAccountId">
+              {{#if destinationBank.length}}
+                <optgroup label="{{localize "KOKOS_TRAVELLER_BANK.Transaction.accounts"}}">
+                  {{#each destinationBank}}<option value="{{id}}">{{label}}</option>{{/each}}
+                </optgroup>
+              {{/if}}
+              {{#if destinationPlayers.length}}
+                <optgroup label="{{localize "KOKOS_TRAVELLER_BANK.Transaction.playerAccounts"}}">
+                  {{#each destinationPlayers}}<option value="{{id}}">{{label}}</option>{{/each}}
+                </optgroup>
+              {{/if}}
+              {{#if destinationShips.length}}
+                <optgroup label="{{localize "KOKOS_TRAVELLER_BANK.Transaction.shipAccounts"}}">
+                  {{#each destinationShips}}<option value="{{id}}">{{label}}</option>{{/each}}
+                </optgroup>
+              {{/if}}
+            </select>
+          </label>
+          <label>{{localize "KOKOS_TRAVELLER_BANK.Transaction.amount"}}
+            <input type="number" name="amount" min="0.01" step="0.01" required>
+          </label>
+          <label>{{localize "KOKOS_TRAVELLER_BANK.Transaction.description"}}
+            <input type="text" name="description" maxlength="200" required>
+          </label>
+        </div>
+        <div class="cc-actions">
+          <button type="button" data-action="transact">{{localize "KOKOS_TRAVELLER_BANK.Transaction.submit"}}</button>
+        </div>
+      </div>
+    </details>
+  {{/if}}
+</section>

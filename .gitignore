@@ -1,0 +1,4 @@
+node_modules/
+packs/**
+release/
+packs/documentation/LOG

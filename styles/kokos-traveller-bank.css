@@ -1,0 +1,208 @@
+.kokos-traveller-bank {
+  font-size: var(--font-size-14, 0.9rem);
+}
+
+.kokos-traveller-bank .window-content {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.kokos-traveller-bank .cc-tabs {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.25rem;
+  padding: 0 0.75rem;
+  border-bottom: 1px solid var(--color-border-light-primary, rgba(255, 255, 255, 0.15));
+}
+
+.kokos-traveller-bank .cc-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.kokos-traveller-bank .cc-tabs button.active {
+  background: var(--color-bg-option, rgba(0, 0, 0, 0.2));
+  border-color: var(--color-border-light-primary, rgba(255, 255, 255, 0.15));
+  font-weight: 600;
+}
+
+.kokos-traveller-bank .tab {
+  display: none;
+}
+
+.kokos-traveller-bank .tab.active {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 0.75rem;
+}
+
+.kokos-traveller-bank .cc-header {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: baseline;
+  padding: 0.75rem 0.75rem 0.5rem;
+}
+
+.kokos-traveller-bank .cc-date {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.kokos-traveller-bank .cc-status {
+  margin: 0;
+  opacity: 0.8;
+}
+
+.kokos-traveller-bank .cc-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.kokos-traveller-bank .cc-section h2,
+.kokos-traveller-bank .cc-disclosure summary {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.kokos-traveller-bank .cc-toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.kokos-traveller-bank .cc-toolbar-end {
+  justify-content: flex-end;
+}
+
+.kokos-traveller-bank .cc-toolbar-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.kokos-traveller-bank .cc-row-action {
+  text-align: right;
+  white-space: nowrap;
+  width: 1%;
+}
+
+.kokos-traveller-bank .cc-link {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text-hyperlink, #7ec8ff);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.kokos-traveller-bank .cc-dialog-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.kokos-traveller-bank .cc-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.kokos-traveller-bank .cc-table th,
+.kokos-traveller-bank .cc-table td {
+  text-align: left;
+  padding: 0.35rem 0.45rem;
+  border-bottom: 1px solid var(--color-border-light-2, rgba(255, 255, 255, 0.08));
+  vertical-align: top;
+}
+
+.kokos-traveller-bank .cc-table th {
+  font-weight: 600;
+}
+
+.kokos-traveller-bank .cc-amount.deposit {
+  color: var(--color-level-success, #3c9);
+}
+
+.kokos-traveller-bank .cc-amount.withdraw {
+  color: var(--color-level-error, #e55);
+}
+
+.kokos-traveller-bank .cc-negative {
+  color: var(--color-level-warning, #e6b35a);
+}
+
+.kokos-traveller-bank .cc-form,
+.kokos-traveller-bank .cc-disclosure {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.6rem;
+  border: 1px solid var(--color-border-light-primary, rgba(255, 255, 255, 0.15));
+  border-radius: 4px;
+  background: var(--color-bg-option, rgba(0, 0, 0, 0.15));
+}
+
+.kokos-traveller-bank .cc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.5rem;
+}
+
+.kokos-traveller-bank label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.kokos-traveller-bank [hidden] {
+  display: none !important;
+}
+
+.kokos-traveller-bank .cc-check {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.kokos-traveller-bank .cc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.kokos-traveller-bank .cc-hint,
+.kokos-traveller-bank .cc-empty {
+  margin: 0;
+  opacity: 0.85;
+}
+
+.kokos-traveller-bank .cc-inline {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.kokos-traveller-bank .cc-recurring-line {
+  margin: 0;
+}
