@@ -47,9 +47,9 @@ Deno.test("a token actor resolves to the ship the bank account is stored on", ()
   }), "ship_beowulf");
 });
 
-Deno.test("ship accounts use spacecraft and blueprint ship actors", () => {
+Deno.test("ship accounts use official spacecraft actors", () => {
   assertEquals(isShipActor({ type: "spacecraft" }), true);
-  assertEquals(isShipActor({ type: "traveller-blueprint.ship" }), true);
+  assertEquals(isShipActor({ type: "traveller-blueprint.ship" }), false);
   assertEquals(isShipActor({ type: "traveller" }), false);
   assertEquals(isShipActor(null), false);
 });

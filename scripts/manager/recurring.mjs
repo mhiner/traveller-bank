@@ -80,7 +80,7 @@ export async function createShipOperatingCosts(state, user, data) {
   const source = requireAccount(state, data.sourceAccountId);
   const shipActorId = assertId(data.shipActorId, "Ship");
   const ship = findActor(shipActorId);
-  if (!isShipActor(ship)) throw new Error("Choose a spacecraft or blueprint ship.");
+  if (!isShipActor(ship)) throw new Error("Choose a spacecraft.");
   const amounts = shipOperatingAmounts(data);
   const lines = [];
   const createdIds = [];

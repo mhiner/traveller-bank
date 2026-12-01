@@ -6,8 +6,8 @@ export const ACTOR_ID_PREFIX = "actor_";
 /** Mongoose Traveller actor type whose cash is system.finance.cash. */
 export const TRAVELLER_ACTOR_TYPE = "traveller";
 
-/** Spacecraft and Traveller Blueprint ships. Cargo bay cash is system.finance.cash. */
-export const SHIP_ACTOR_TYPES = ["spacecraft", "traveller-blueprint.ship"];
+/** Official Mongoose spacecraft. Cargo bay cash is system.finance.cash. */
+export const SHIP_ACTOR_TYPES = ["spacecraft"];
 
 /**
  * @param {{ type?: string } | null | undefined} actor
@@ -125,7 +125,7 @@ export function listOwnedTravellers(user) {
 }
 
 /**
- * Spacecraft and blueprint ships this user owns. A GM owns every ship for this check.
+ * Spacecraft this user owns. A GM owns every ship for this check.
  * @param {{ isGM?: boolean, id?: string }} user
  * @returns {{ id: string, name: string }[]}
  */

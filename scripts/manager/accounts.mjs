@@ -108,7 +108,7 @@ export function createPlayerAccount(state, user, data) {
 }
 
 /**
- * Link a spacecraft or blueprint ship. The balance is the cargo bay cash.
+ * Link a spacecraft. The balance is the cargo bay cash.
  * @param {ChronicleState} state
  * @param {User} user
  * @param {object} data
@@ -117,7 +117,7 @@ export function createPlayerAccount(state, user, data) {
 export function createShipAccount(state, user, data) {
   const actorId = assertId(data.actorId, "Ship");
   const actor = findActor(actorId);
-  if (!isShipActor(actor)) throw new Error("Choose a spacecraft or blueprint ship.");
+  if (!isShipActor(actor)) throw new Error("Choose a spacecraft.");
   assertCanMoveActor(user, actor);
   if (state.accounts.some((account) => account.kind === "ship" && account.actorId === actorId)) {
     throw new Error(`${actor.name} already has a ship account.`);

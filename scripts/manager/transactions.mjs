@@ -228,7 +228,7 @@ function applyShipTarget(state, data) {
   if (!shipActorId || data.direction === "transfer") return data;
   const actorId = canonicalActorId(shipActorId);
   const actor = findActor(actorId);
-  if (!actor || !isShipActor(actor)) throw new Error("Choose a spacecraft or blueprint ship.");
+  if (!actor || !isShipActor(actor)) throw new Error("Choose a spacecraft.");
   const ship = state.accounts.find((account) => account.kind === "ship" && account.actorId === actor.id);
   if (!ship) throw new Error(`${actor.name} has no ship account.`);
   return { ...data, accountId: ship.id, sourceAccountId: ship.id };

@@ -1,5 +1,5 @@
 import { calendarModuleActive, currentDateLabel, formatDueTimestamp, nextOccurrence, stripClock, stripYearPrefix } from "../calendar.mjs";
-import { actorIdFromParty, canSeeActorParty, isActorPartyId, listOwnedShips, listOwnedTravellers, readTravellerFinance, signedFinanceAmount } from "../actors.mjs";
+import { actorIdFromParty, canSeeActorParty, isActorPartyId, isShipActor, listOwnedShips, listOwnedTravellers, readTravellerFinance, signedFinanceAmount, TRAVELLER_ACTOR_TYPE } from "../actors.mjs";
 import { HOOK_REFRESH, MODULE_ID } from "../constants.mjs";
 import { call } from "../gateway.mjs";
 import { isResponsibleGM } from "../authority.mjs";
@@ -1124,7 +1124,7 @@ function liveRecurringAmount(state, cost) {
 
 Hooks.on(HOOK_REFRESH, () => LedgerApp.refresh());
 Hooks.on("updateActor", (actor) => {
-  if (actor?.type === "traveller" || actor?.type === "spacecraft" || actor?.type === "traveller-blueprint.ship") {
+  if (actor?.type === TRAVELLER_ACTOR_TYPE || isShipActor(actor)) {
     LedgerApp.refresh();
   }
 });
