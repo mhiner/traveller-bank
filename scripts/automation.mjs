@@ -2,6 +2,7 @@ import { calendarModuleActive } from "./calendar.mjs";
 import { CALENDAR_DATE_HOOK, CALENDAR_PRIMARY_GM_HOOK, CALENDAR_READY_HOOK, HOOK_REFRESH, MODULE_ID, SETTING_DATA, logError } from "./constants.mjs";
 import { processRecurringForClock, repairState } from "./manager.mjs";
 import { isResponsibleGM } from "./authority.mjs";
+import { placeBankSceneControl } from "./scene-control.mjs";
 
 let catchUpStarted = false;
 
@@ -110,26 +111,21 @@ class LedgerMenu extends foundry.applications.api.ApplicationV2 {
   }
 }
 
+/**
+ * Bank button on the shared Traveller control on the Left,
+ */
 export function registerSceneControl() {
   Hooks.on("getSceneControlButtons", (controls) => {
-    const tool = {
+    placeBankSceneControl(controls, {
       name: MODULE_ID,
       title: game.i18n.localize("KOKOS_TRAVELLER_BANK.Controls.open"),
       icon: "fa-solid fa-coins",
       button: true,
-      order: 100,
+      order: 10,
       visible: true,
       onChange: () => game.kokosTravellerBank.open(),
       onClick: () => game.kokosTravellerBank.open()
-    };
-    if (Array.isArray(controls)) {
-      const group = controls.find((entry) => entry.name === "notes")
-        ?? controls.find((entry) => entry.name === "tokens");
-      group?.tools?.push(tool);
-      return;
-    }
-    const group = controls.notes ?? controls.tokens;
-    if (group?.tools) group.tools[MODULE_ID] = tool;
+    });
   });
 }
 

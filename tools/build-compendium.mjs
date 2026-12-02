@@ -118,7 +118,7 @@ const introduction = journal({
         <p>Enable <strong>Simple Calendar Reborn</strong> and set its calendar to the <strong>Traveller: Imperial Calendar</strong> preset. Holiday is day 001. Days 002 through 365 are the year the bank bills against. Charges are refused while any other calendar is active.</p>
         <h2>Open the ledger</h2>
         <ul>
-          <li>The coin button on the Notes controls, or on the Token controls when Notes is unavailable.</li>
+          <li>The coin button on the Traveller controls at the bottom of the left toolbar.</li>
           <li>Configure Settings, then Module Settings, then Koko's Traveller Bank, then Open ledger.</li>
           <li>Ctrl+Shift+L.</li>
         </ul>

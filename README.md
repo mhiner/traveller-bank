@@ -4,7 +4,7 @@ Financial ledger for Foundry VTT 14. Accounts, transaction history, and recurrin
 
 Install this folder as `Data/modules/kokos-traveller-bank`. The folder name has to match the module id. Enable Simple Calendar Reborn, set its calendar to the **Traveller: Imperial Calendar** preset, then enable Koko's Traveller Bank.
 
-Open the ledger from the Notes (or Token) scene controls, from Module Settings, or with Ctrl+Shift+L.
+Open the ledger from the Traveller controls at the bottom of the left toolbar, from Module Settings, or with Ctrl+Shift+L.
 
 The journal compendium **Koko's Traveller Bank** holds an Introduction and a Documentation journal. Players can read both from the Compendium tab.
 
