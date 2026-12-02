@@ -2,7 +2,7 @@
   "id": "kokos-traveller-bank",
   "title": "Koko's Traveller Bank",
   "description": "Multi-account credit ledger for campaigns with persistent costs. Balances, history, and recurring charges are stored in world settings and billed from the Traveller Imperial Calendar in Simple Calendar Reborn.",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "authors": [
     {
       "name": "Kokopelli"
@@ -51,5 +51,9 @@
         "reason": "Recurring charges are billed from the Simple Calendar Reborn date."
       }
     ]
-  }
+  },
+  "url": "https://github.com/mhiner/traveller-bank",
+  "manifest": "https://github.com/mhiner/traveller-bank/releases/latest/download/module.json",
+  "download": "https://github.com/mhiner/traveller-bank/releases/latest/download/module.zip",
+  "license": "LICENSE"
 }
