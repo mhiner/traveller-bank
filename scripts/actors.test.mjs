@@ -7,6 +7,7 @@ import {
   isShipActor,
   nextCash,
   partyIdForActor,
+  shipOperatingDefaults,
   signedFinanceAmount
 } from "./actors.mjs";
 
@@ -46,6 +47,31 @@ Deno.test("a token actor resolves to the ship the bank account is stored on", ()
     token: { actorId: "ship_beowulf" }
   }), "ship_beowulf");
 });
+
+Deno.test("ship operating defaults use the purchase price and stateroom count", () => {
+  const beowulf = {
+    id: "beowulf",
+    type: "spacecraft",
+    system: { spacecraft: { cost: 46.242 } },
+    items: [
+      { type: "hardware", system: { quantity: 1, hardware: { system: "stateroom", rating: 10 } } },
+      { type: "hardware", system: { quantity: 1, hardware: { system: "common", rating: 4 } } }
+    ]
+  };
+  assertEquals(shipOperatingDefaults(beowulf, () => null), { shipCost: 46_242_000, staterooms: 10 });
+
+  const trader = {
+    id: "trader",
+    type: "spacecraft",
+    system: { spacecraft: { cost: "5" } },
+    items: [
+      { type: "hardware", system: { quantity: 4, hardware: { system: "stateroom", rating: 1 } } }
+    ]
+  };
+  assertEquals(shipOperatingDefaults(trader, () => null), { shipCost: 5_000_000, staterooms: 4 });
+  assertEquals(shipOperatingDefaults(null, () => null), { shipCost: 0, staterooms: 0 });
+});
+
 
 Deno.test("ship accounts use official spacecraft actors", () => {
   assertEquals(isShipActor({ type: "spacecraft" }), true);

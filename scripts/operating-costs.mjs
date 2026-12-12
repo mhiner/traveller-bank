@@ -3,6 +3,28 @@ import { assertFiniteMoney, roundMoney } from "./money.mjs";
 /** Recurring withdrawals created by the ship operating cost calculator. */
 export const SHIP_OPERATING_KEYS = ["mortgage", "maintenance", "lifeSupport", "crewSupplies"];
 
+/** Account select value that creates a ship account for the chosen spacecraft. */
+export const CREATE_SHIP_ACCOUNT = "create-ship-account";
+
+/**
+ * Account to pre-select for a ship. The ship's own account is the default.
+ * A form reopening with an account the user already chose keeps that account.
+ * A ship with no account asks for one to be created.
+ * @param {{ id?: string, kind?: string, actorId?: string }[]} accounts
+ * @param {string} shipId
+ * @param {unknown} requestedId
+ * @returns {string}
+ */
+export function operatingAccountChoice(accounts, shipId, requestedId) {
+  const list = Array.isArray(accounts) ? accounts : [];
+  const linked = list.find((account) => account?.kind === "ship" && account.actorId === shipId);
+  const requested = String(requestedId ?? "");
+  if (requested && requested !== CREATE_SHIP_ACCOUNT && list.some((account) => account?.id === requested)) {
+    return requested;
+  }
+  return linked?.id ?? CREATE_SHIP_ACCOUNT;
+}
+
 /**
  * Ledger and recurring description that identifies both the ship and the cost.
  * @param {string} shipName
@@ -19,7 +41,7 @@ export function shipOperatingDescription(shipName, label) {
  * Monthly ship operating withdrawals.
  * Mortgage is ship cost / 240. Maintenance is ship cost * 0.001 / 12.
  * Life support is 1,000 per stateroom. Crew supplies are 1,000 per crew member.
- * @param {{ shipCost: unknown, staterooms: unknown, crew: unknown }} input
+ * @param {{ shipCost: unknown, percentPaidOff?: unknown, prepaidCredits?: unknown, staterooms: unknown, crew: unknown }} input
  * @returns {{ mortgage: number, maintenance: number, lifeSupport: number, crewSupplies: number }}
  */
 export function shipOperatingAmounts(input) {
@@ -27,7 +49,7 @@ export function shipOperatingAmounts(input) {
   const rooms = requiredCount(input?.staterooms, "Staterooms");
   const people = requiredCount(input?.crew, "Crew");
   return {
-    mortgage: roundCredit(cost / 240),
+    mortgage: roundCredit(unpaidShipCost(cost, input) / 240),
     maintenance: roundCredit((cost * 0.001) / 12),
     lifeSupport: roundMoney(1000 * rooms),
     crewSupplies: roundMoney(1000 * people)
@@ -36,7 +58,7 @@ export function shipOperatingAmounts(input) {
 
 /**
  * Amounts for a live preview. A field that is blank or invalid stays null.
- * @param {{ shipCost?: unknown, staterooms?: unknown, crew?: unknown }} input
+ * @param {{ shipCost?: unknown, percentPaidOff?: unknown, prepaidCredits?: unknown, staterooms?: unknown, crew?: unknown }} input
  * @returns {{ mortgage: number | null, maintenance: number | null, lifeSupport: number | null, crewSupplies: number | null }}
  */
 export function previewShipOperatingAmounts(input) {
@@ -44,11 +66,10 @@ export function previewShipOperatingAmounts(input) {
   const amounts = { mortgage: null, maintenance: null, lifeSupport: null, crewSupplies: null };
   try {
     const cost = requiredMoney(input?.shipCost, "Ship cost");
-    amounts.mortgage = roundCredit(cost / 240);
     amounts.maintenance = roundCredit((cost * 0.001) / 12);
+    amounts.mortgage = roundCredit(unpaidShipCost(cost, input) / 240);
   } catch {
     amounts.mortgage = null;
-    amounts.maintenance = null;
   }
   try {
     amounts.lifeSupport = roundMoney(1000 * requiredCount(input?.staterooms, "Staterooms"));
@@ -61,6 +82,39 @@ export function previewShipOperatingAmounts(input) {
     amounts.crewSupplies = null;
   }
   return amounts;
+}
+
+
+function unpaidShipCost(cost, input) {
+  const percent = optionalPercent(input?.percentPaidOff);
+  const prepaid = optionalCredits(input?.prepaidCredits);
+  const paidDown = roundMoney((cost * percent) / 100);
+  const unpaid = roundMoney(cost - paidDown - prepaid);
+  return unpaid > 0 ? unpaid : 0;
+}
+
+
+function optionalPercent(value) {
+  if (value === "" || value === null || value === undefined) return 0;
+  const percent = Number(value);
+  if (!Number.isInteger(percent) || percent < 0 || percent > 100) {
+    throw new Error("Percent paid off must be a whole number from 0 to 100.");
+  }
+  return percent;
+}
+
+/**
+ * @param {unknown} value
+ * @returns {number}
+ */
+function optionalCredits(value) {
+  if (value === "" || value === null || value === undefined) return 0;
+  const credits = Number(value);
+  if (!Number.isInteger(credits) || credits < 0) {
+    throw new Error("Additional pre-paid credits must be a whole number.");
+  }
+  if (credits > 1e15) throw new Error("Additional pre-paid credits is too large.");
+  return credits;
 }
 
 /**
