@@ -1,10 +1,11 @@
 /**
  * Write the journal source files and pack them for Foundry v14.
- * Requires @foundryvtt/foundryvtt-cli (npm install --no-save @foundryvtt/foundryvtt-cli).
+ * Installs @foundryvtt/foundryvtt-cli into this repo when it is not already there.
  */
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const sourceDir = path.join(root, "packs/src/documentation");
@@ -275,15 +276,34 @@ if (!sourcesOnly) {
 }
 
 async function loadFoundryCli() {
+  const installed = await importFoundryCli();
+  if (installed) return installed;
+  installFoundryCli();
+  const afterInstall = await importFoundryCli();
+  if (afterInstall) return afterInstall;
+  throw new Error("Could not load @foundryvtt/foundryvtt-cli after npm install.");
+}
+
+/** The package name, or a file path from FOUNDRY_CLI_PATH. */
+async function importFoundryCli() {
+  const override = process.env.FOUNDRY_CLI_PATH;
+  if (override && fs.existsSync(override)) {
+    return await import(pathToFileURL(override).href);
+  }
   try {
     return await import("@foundryvtt/foundryvtt-cli");
   } catch {
-    const fallback = process.env.FOUNDRY_CLI_PATH
-      || "/tmp/fvtt-pack/node_modules/@foundryvtt/foundryvtt-cli/lib/package.mjs";
-    if (fs.existsSync(fallback)) return await import(fallback);
-    throw new Error(
-      "Could not load @foundryvtt/foundryvtt-cli. Install it with `npm install --no-save @foundryvtt/foundryvtt-cli` or set FOUNDRY_CLI_PATH."
-    );
+    return null;
+  }
+}
+
+function installFoundryCli() {
+  const result = spawnSync("npm", ["install"], { cwd: root, stdio: "inherit" });
+  if (result.error) {
+    throw new Error(`npm is not installed, so the journal pack could not be built. ${result.error.message}`);
+  }
+  if (result.status !== 0) {
+    throw new Error("npm install failed, so the journal pack could not be built.");
   }
 }
 

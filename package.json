@@ -1,0 +1,7 @@
+{
+  "name": "kokos-traveller-bank",
+  "private": true,
+  "devDependencies": {
+    "@foundryvtt/foundryvtt-cli": "^3.0.3"
+  }
+}
