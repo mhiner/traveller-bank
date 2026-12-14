@@ -1,5 +1,5 @@
 import { assertEquals, assertThrows } from "@std/assert";
-import { previewShipOperatingAmounts, shipOperatingAmounts, shipOperatingDescription } from "./operating-costs.mjs";
+import { CREATE_SHIP_ACCOUNT, operatingAccountChoice, previewShipOperatingAmounts, shipOperatingAmounts, shipOperatingDescription } from "./operating-costs.mjs";
 import { normalizeState } from "./store.mjs";
 
 Deno.test("ship operating costs follow the monthly formulas", () => {
@@ -18,6 +18,53 @@ Deno.test("ship operating costs follow the monthly formulas", () => {
   const preview = previewShipOperatingAmounts({ shipCost: 50_000_000, staterooms: 1, crew: 1 });
   assertEquals(preview.mortgage, 208_333);
   assertEquals(preview.maintenance, 4_167);
+});
+
+Deno.test("mortgage uses the unpaid ship cost and maintenance uses the full cost", () => {
+  const amounts = shipOperatingAmounts({
+    shipCost: 12_000_000,
+    percentPaidOff: 25,
+    prepaidCredits: 0,
+    staterooms: 4,
+    crew: 3
+  });
+  assertEquals(amounts.mortgage, 37_500);
+  assertEquals(amounts.maintenance, 1_000);
+
+  const prepaid = shipOperatingAmounts({
+    shipCost: 50_000_000,
+    percentPaidOff: 10,
+    prepaidCredits: 1_000_000,
+    staterooms: 0,
+    crew: 0
+  });
+  assertEquals(prepaid.mortgage, 183_333);
+  assertEquals(prepaid.maintenance, 4_167);
+
+  const paidOff = shipOperatingAmounts({
+    shipCost: 12_000_000,
+    percentPaidOff: 100,
+    prepaidCredits: 500,
+    staterooms: 1,
+    crew: 1
+  });
+  assertEquals(paidOff.mortgage, 0);
+  assertEquals(paidOff.maintenance, 1_000);
+
+  assertThrows(
+    () => shipOperatingAmounts({ shipCost: 100, percentPaidOff: 10.5, staterooms: 1, crew: 1 }),
+    Error,
+    "whole number from 0 to 100"
+  );
+  assertThrows(
+    () => shipOperatingAmounts({ shipCost: 100, prepaidCredits: 1.5, staterooms: 1, crew: 1 }),
+    Error,
+    "whole number"
+  );
+  assertEquals(
+    previewShipOperatingAmounts({ shipCost: 12_000_000, percentPaidOff: "no", staterooms: 1, crew: 1 }),
+    { mortgage: null, maintenance: 1_000, lifeSupport: 1000, crewSupplies: 1000 }
+  );
 });
 
 Deno.test("ship operating inputs must be present and non-negative", () => {

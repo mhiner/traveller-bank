@@ -128,7 +128,7 @@ export const kokosTravellerBank = {
 
   /**
    * Monthly mortgage, maintenance, life support, and crew supplies for one ship on an account.
-   * @param {{ sourceAccountId: string, shipActorId: string, shipCost: number, staterooms: number, crew: number }} data
+   * @param {{ sourceAccountId: string, shipActorId: string, shipCost: number, percentPaidOff?: number, prepaidCredits?: number, staterooms: number, crew: number }} data
    * @returns {Promise<{ lines: { key: string, description: string, amount: number }[], transactions: LedgerEntry[], accountName: string, shipName: string }>}
    */
   async createShipOperatingCosts(data) {

@@ -139,6 +139,21 @@ export function listOwnedShips(user) {
 }
 
 /**
+ * Purchase price and stateroom count used to pre-fill the operating-cost calculator.
+ * `system.spacecraft.cost` is megacredits. Attached breakaway hulls, including nested
+ * hulls, are added in. A detached hull stays out. The same hull is counted once per copy.
+ * @param {object | null | undefined} actor
+ * @param {(id: string) => object | null} [lookup]
+ * @returns {{ shipCost: number, staterooms: number }}
+ */
+export function shipOperatingDefaults(actor, lookup = findActor) {
+  return {
+    shipCost: combinedHullCredits(actor, lookup, new Set()),
+    staterooms: combinedStaterooms(actor, lookup, new Set())
+  };
+}
+
+/**
  * @param {string} actorId
  * @returns {{ actor: Actor | null, name: string, cash: number, finance: object }}
  */
@@ -226,6 +241,136 @@ function canMoveActor(user, actor) {
   if (!actor) return false;
   if (user?.isGM) return true;
   return hasPermission(actor, user, "OWNER", 3);
+}
+
+/**
+ * Megacredits on this hull, as credits. A missing or negative price is zero.
+ * @param {object | null | undefined} actor
+ * @returns {number}
+ */
+function hullCredits(actor) {
+  const megacredits = Number(actor?.system?.spacecraft?.cost);
+  if (!Number.isFinite(megacredits) || megacredits <= 0) return 0;
+  return Math.round(megacredits * 1_000_000);
+}
+
+/**
+ * @param {unknown} entry
+ * @returns {boolean}
+ */
+function breakawayAttached(entry) {
+  if (entry == null || entry === false || entry === 0) return false;
+  if (typeof entry !== "object") return true;
+  return entry.attached !== false;
+}
+
+/**
+ * @param {unknown} entry
+ * @returns {number}
+ */
+function breakawayCopies(entry) {
+  const quantity = Number(entry && typeof entry === "object" ? entry.quantity : 1);
+  if (!Number.isFinite(quantity)) return 1;
+  return Math.max(1, Math.round(quantity));
+}
+
+/**
+ * @param {object | null | undefined} actor
+ * @param {(id: string) => object | null} lookup
+ * @param {Set<string>} seen
+ * @returns {number}
+ */
+function combinedHullCredits(actor, lookup, seen) {
+  const id = String(actor?.id ?? "");
+  if (!id || seen.has(id)) return 0;
+  seen.add(id);
+  let total = hullCredits(actor);
+  const bay = actor?.system?.breakawayBay;
+  if (!bay || typeof bay !== "object") return total;
+  for (const [childId, entry] of Object.entries(bay)) {
+    if (!breakawayAttached(entry) || seen.has(childId)) continue;
+    const child = lookup(childId);
+    if (!isShipActor(child)) continue;
+    total += combinedHullCredits(child, lookup, seen) * breakawayCopies(entry);
+  }
+  return total;
+}
+
+/**
+ * Staterooms on this hull and its attached breakaway hulls.
+ * The rating is the room count. A rating of 0 is a bench or other accommodation, not a room.
+ * Pieces copied onto the parent from a joined hull are skipped, because that hull is counted itself.
+ * A hand-built ship with no rating stores the count in quantity.
+ * @param {object | null | undefined} actor
+ * @param {(id: string) => object | null} lookup
+ * @param {Set<string>} seen
+ * @returns {number}
+ */
+function combinedStaterooms(actor, lookup, seen) {
+  const id = String(actor?.id ?? "");
+  if (!id || seen.has(id)) return 0;
+  seen.add(id);
+  let total = stateroomsOn(actor);
+  const bay = actor?.system?.breakawayBay;
+  if (!bay || typeof bay !== "object") return total;
+  for (const [childId, entry] of Object.entries(bay)) {
+    if (!breakawayAttached(entry) || seen.has(childId)) continue;
+    const child = lookup(childId);
+    if (!isShipActor(child)) continue;
+    total += combinedStaterooms(child, lookup, seen) * breakawayCopies(entry);
+  }
+  return total;
+}
+
+/**
+ * @param {object | null | undefined} actor
+ * @returns {number}
+ */
+function stateroomsOn(actor) {
+  const items = actor?.items;
+  const list = Array.isArray(items) ? items : items?.contents ?? (items ? [...items] : []);
+  let total = 0;
+  for (const item of list) {
+    if (item?.type !== "hardware" || item.system?.hardware?.system !== "stateroom") continue;
+    if (isBreakawayCopy(item)) continue;
+    total += stateroomCopies(item.system.hardware.rating, item.system.quantity);
+  }
+  return total;
+}
+
+/**
+ * A joined hull's accommodation, already copied onto the parent.
+ * The rooms are counted on the hull actor instead.
+ * @param {object} item
+ * @returns {boolean}
+ */
+function isBreakawayCopy(item) {
+  const key = String(item?.flags?.["traveller-blueprint"]?.key ?? "");
+  return key.startsWith("breakaway:") || key.includes(":breakaway:");
+}
+
+/**
+ * @param {unknown} rating
+ * @param {unknown} quantity
+ * @returns {number}
+ */
+function stateroomCopies(rating, quantity) {
+  const rooms = Number(rating);
+  if (Number.isInteger(rooms) && rooms <= 0) return 0;
+  const copies = wholeCount(quantity);
+  const roomCount = wholeCount(rating);
+  if (roomCount && copies) return roomCount * copies;
+  return roomCount || copies;
+}
+
+/**
+ * @param {unknown} value
+ * @returns {number}
+ */
+function wholeCount(value) {
+  const count = Number(value);
+  if (!Number.isInteger(count) || count <= 0) return 0;
+  return count;
 }
 
 /**

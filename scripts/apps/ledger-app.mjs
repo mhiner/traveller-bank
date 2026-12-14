@@ -1,10 +1,10 @@
 import { calendarModuleActive, currentDateLabel, formatDueTimestamp, nextOccurrence, stripClock, stripYearPrefix } from "../calendar.mjs";
-import { actorIdFromParty, canSeeActorParty, isActorPartyId, isShipActor, listOwnedShips, listOwnedTravellers, readTravellerFinance, signedFinanceAmount, TRAVELLER_ACTOR_TYPE } from "../actors.mjs";
+import { actorIdFromParty, canSeeActorParty, findActor, isActorPartyId, isShipActor, listOwnedShips, listOwnedTravellers, readTravellerFinance, shipOperatingDefaults, signedFinanceAmount, TRAVELLER_ACTOR_TYPE } from "../actors.mjs";
 import { HOOK_REFRESH, MODULE_ID } from "../constants.mjs";
 import { call } from "../gateway.mjs";
 import { isResponsibleGM } from "../authority.mjs";
 import { formatMoney } from "../money.mjs";
-import { SHIP_OPERATING_KEYS, previewShipOperatingAmounts } from "../operating-costs.mjs";
+import { CREATE_SHIP_ACCOUNT, SHIP_OPERATING_KEYS, operatingAccountChoice, previewShipOperatingAmounts } from "../operating-costs.mjs";
 import { canViewAccount, isPlayerAccount, isShipAccount, presentAccount } from "../permissions.mjs";
 import { readState } from "../store.mjs";
 
@@ -693,6 +693,45 @@ function escapeHtml(value) {
     .replaceAll('"', "&quot;");
 }
 
+/**
+ * Keep a value the user already entered. A blank field takes the fallback.
+ * @param {unknown} value
+ * @param {unknown} fallback
+ * @returns {unknown}
+ */
+function filled(value, fallback) {
+  if (value === undefined || value === null || value === "") return fallback;
+  return value;
+}
+
+
+function createShipAccountLabel(shipName) {
+  return game.i18n.format("KOKOS_TRAVELLER_BANK.Operating.createShipAccount", { ship: shipName });
+}
+
+/**
+ * Point the account list at the ship's account, or at the option that creates one.
+ * @param {HTMLSelectElement | null | undefined} select
+ * @param {HTMLOptionElement | null | undefined} shipOption
+ */
+function syncOperatingAccount(select, shipOption) {
+  if (!select || !shipOption) return;
+  const linked = shipOption.dataset.accountId;
+  let createOption = select.querySelector(`option[value="${CREATE_SHIP_ACCOUNT}"]`);
+  if (linked) {
+    createOption?.remove();
+    select.value = linked;
+    return;
+  }
+  if (!createOption) {
+    createOption = document.createElement("option");
+    createOption.value = CREATE_SHIP_ACCOUNT;
+    select.prepend(createOption);
+  }
+  createOption.textContent = createShipAccountLabel(shipOption.textContent ?? "");
+  select.value = CREATE_SHIP_ACCOUNT;
+}
+
 async function onTransact(_event, target) {
   const data = readForm(target);
   if (data.direction === "transfer") data.sourceAccountId = data.accountId;
@@ -863,15 +902,19 @@ async function onResetRecurring(_event, target) {
 }
 
 async function onOpenShipOperating() {
-  let draft = { sourceAccountId: "", shipActorId: "", shipCost: "", staterooms: "", crew: "" };
+  let draft = {
+    sourceAccountId: "",
+    shipActorId: "",
+    shipCost: "",
+    percentPaidOff: "",
+    prepaidCredits: "",
+    staterooms: "",
+    crew: ""
+  };
   while (true) {
     const accounts = readState().accounts
       .slice()
       .sort((left, right) => left.name.localeCompare(right.name));
-    if (!accounts.length) {
-      ui.notifications.warn(game.i18n.localize("KOKOS_TRAVELLER_BANK.Operating.noAccounts"));
-      return;
-    }
     const ships = listOwnedShips(game.user);
     if (!ships.length) {
       ui.notifications.warn(game.i18n.localize("KOKOS_TRAVELLER_BANK.Operating.noShips"));
@@ -879,8 +922,13 @@ async function onOpenShipOperating() {
     }
     const result = await shipOperatingDialog(accounts, ships, draft);
     if (!result || result === "cancel") return;
+    let data = result.data;
     try {
-      const saved = await call("createShipOperatingCosts", result.data);
+      if (data.sourceAccountId === CREATE_SHIP_ACCOUNT) {
+        const created = await call("createShipAccount", { actorId: data.shipActorId });
+        data = { ...data, sourceAccountId: created.account.id };
+      }
+      const saved = await call("createShipOperatingCosts", data);
       const summary = (saved.lines ?? [])
         .map((line) => `${line.description} ${formatMoney(line.amount)}`)
         .join(", ");
@@ -895,7 +943,7 @@ async function onOpenShipOperating() {
       return;
     } catch (error) {
       ui.notifications.error(error.message || String(error));
-      draft = result.data;
+      draft = data;
     }
   }
 }
@@ -906,14 +954,30 @@ async function onOpenShipOperating() {
  * @param {Record<string, string>} draft
  */
 function shipOperatingDialog(accounts, ships, draft) {
+  const chosen = ships.find((ship) => ship.id === draft.shipActorId) ?? ships[0];
+  const accountByShip = new Map(
+    accounts.filter((account) => account.kind === "ship" && account.actorId).map((account) => [account.actorId, account.id])
+  );
+  const selectedAccountId = operatingAccountChoice(accounts, chosen.id, draft.sourceAccountId);
+  const shipOptions = ships.map((ship) => {
+    const defaults = shipOperatingDefaults(findActor(ship.id));
+    const selected = ship.id === chosen.id ? " selected" : "";
+    const linked = accountByShip.get(ship.id);
+    const accountAttr = linked ? ` data-account-id="${escapeHtml(linked)}"` : "";
+    return `<option value="${escapeHtml(ship.id)}" data-ship-cost="${defaults.shipCost}" data-staterooms="${defaults.staterooms}"${accountAttr}${selected}>${escapeHtml(ship.name)}</option>`;
+  }).join("");
   const accountOptions = accounts.map((account) => {
-    const selected = account.id === draft.sourceAccountId ? " selected" : "";
+    const selected = account.id === selectedAccountId ? " selected" : "";
     return `<option value="${escapeHtml(account.id)}"${selected}>${escapeHtml(account.name)}</option>`;
   }).join("");
-  const shipOptions = ships.map((ship) => {
-    const selected = ship.id === draft.shipActorId ? " selected" : "";
-    return `<option value="${escapeHtml(ship.id)}"${selected}>${escapeHtml(ship.name)}</option>`;
-  }).join("");
+  const createOption = selectedAccountId === CREATE_SHIP_ACCOUNT
+    ? `<option value="${CREATE_SHIP_ACCOUNT}" selected>${escapeHtml(createShipAccountLabel(chosen.name))}</option>`
+    : "";
+  const chosenDefaults = shipOperatingDefaults(findActor(chosen.id));
+  const shipCost = filled(draft.shipCost, chosenDefaults.shipCost);
+  const percentPaidOff = filled(draft.percentPaidOff, 0);
+  const prepaidCredits = filled(draft.prepaidCredits, 0);
+  const staterooms = filled(draft.staterooms, chosenDefaults.staterooms);
   const lines = SHIP_OPERATING_KEYS.map((key) => {
     return `<li data-line="${key}">${escapeHtml(localize(`KOKOS_TRAVELLER_BANK.Operating.${key}`))}: —</li>`;
   }).join("");
@@ -935,6 +999,15 @@ function shipOperatingDialog(accounts, ships, draft) {
     };
     form.addEventListener("input", refresh);
     form.addEventListener("change", refresh);
+    form.querySelector("[name=shipActorId]")?.addEventListener("change", () => {
+      const option = form.querySelector("[name=shipActorId]")?.selectedOptions?.[0];
+      const cost = form.querySelector("[name=shipCost]");
+      const rooms = form.querySelector("[name=staterooms]");
+      if (cost && option?.dataset.shipCost != null) cost.value = option.dataset.shipCost;
+      if (rooms && option?.dataset.staterooms != null) rooms.value = option.dataset.staterooms;
+      syncOperatingAccount(form.querySelector("[name=sourceAccountId]"), option);
+      refresh();
+    });
     refresh();
   };
   const hookId = Hooks.on("renderDialogV2", onRender);
@@ -943,17 +1016,23 @@ function shipOperatingDialog(accounts, ships, draft) {
     classes: ["kokos-traveller-bank"],
     position: { width: 480 },
     content: `<div class="cc-dialog-fields" data-operating>
-      <label>${localize("KOKOS_TRAVELLER_BANK.Recurring.account")}
-        <select name="sourceAccountId">${accountOptions}</select>
-      </label>
       <label>${localize("KOKOS_TRAVELLER_BANK.Operating.ship")}
         <select name="shipActorId">${shipOptions}</select>
       </label>
+      <label>${localize("KOKOS_TRAVELLER_BANK.Recurring.account")}
+        <select name="sourceAccountId">${createOption}${accountOptions}</select>
+      </label>
       <label>${localize("KOKOS_TRAVELLER_BANK.Operating.shipCost")}
-        <input type="number" name="shipCost" min="0" step="0.01" required value="${escapeHtml(draft.shipCost)}">
+        <input type="number" name="shipCost" min="0" step="0.01" required value="${escapeHtml(shipCost)}">
+      </label>
+      <label>${localize("KOKOS_TRAVELLER_BANK.Operating.percentPaidOff")}
+        <input type="number" name="percentPaidOff" min="0" max="100" step="1" required value="${escapeHtml(percentPaidOff)}">
+      </label>
+      <label>${localize("KOKOS_TRAVELLER_BANK.Operating.prepaidCredits")}
+        <input type="number" name="prepaidCredits" min="0" step="1" required value="${escapeHtml(prepaidCredits)}">
       </label>
       <label>${localize("KOKOS_TRAVELLER_BANK.Operating.staterooms")}
-        <input type="number" name="staterooms" min="0" step="1" required value="${escapeHtml(draft.staterooms)}">
+        <input type="number" name="staterooms" min="0" step="1" required value="${escapeHtml(staterooms)}">
       </label>
       <label>${localize("KOKOS_TRAVELLER_BANK.Operating.crew")}
         <input type="number" name="crew" min="0" step="1" required value="${escapeHtml(draft.crew)}">
